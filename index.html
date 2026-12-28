@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f2ec"><meta name="description" content="A pocket library of colour combinations, moods and palettes.">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon.svg">
+<title>Colour Library</title>
+<style>
+:root{color-scheme:light;--paper:#f5f2ec;--ink:#25251f;--muted:#77766f;--line:#dedbd2;--card:#fffefa;--accent:#596b5b}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:42px 22px 24px;max-width:980px;margin:auto}header small{letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-size:11px}
+h1{font:500 clamp(38px,8vw,68px)/.98 Georgia,serif;letter-spacing:-.045em;margin:15px 0 12px}header p{max-width:520px;color:var(--muted);margin:0}
+main{max-width:980px;margin:auto;padding:0 22px 70px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0 24px}
+input,select{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:12px 16px;font:inherit;color:var(--ink);min-height:46px}
+input{flex:1;min-width:190px}.section-head{display:flex;align-items:end;justify-content:space-between;margin:28px 0 13px}
+h2{font:500 27px/1.1 Georgia,serif;margin:0}.count{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px;min-width:0}
+.card-top{display:flex;justify-content:space-between;align-items:start;gap:8px}h3{font:500 19px/1.2 Georgia,serif;margin:2px 0 4px}
+.tag{color:var(--muted);font-size:11px;letter-spacing:.09em;text-transform:uppercase}.fav{border:0;background:transparent;font-size:21px;padding:0 4px;color:#8b887e;cursor:pointer}
+.swatches{display:flex;height:88px;border-radius:9px;overflow:hidden;margin:13px 0 10px}.swatch{flex:1;min-width:0;position:relative;border:0;padding:0;cursor:pointer}
+.swatch span{position:absolute;bottom:5px;left:5px;font:9px/1 monospace;color:#222;background:#ffffffc9;padding:4px;border-radius:3px;opacity:0}
+.swatch:active span,.swatch:hover span{opacity:1}.note{font-size:13px;color:var(--muted);margin:0}
+.empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
+footer{max-width:980px;padding:0 22px 42px;margin:auto;color:var(--muted);font-size:12px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#262a25;color:white;padding:10px 16px;border-radius:30px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s}.toast.show{opacity:1}
+@media(min-width:700px){header{padding-top:60px}main{padding-bottom:90px}}
+</style>
+</head>
+<body>
+<header><small>A personal colour reference</small><h1>Colour<br>Library<span style="color:#9a9b88">.</span></h1><p>Explore colour relationships, collect palettes and keep a little inspiration close at hand.</p></header>
+<main>
+<div class="toolbar"><input id="search" type="search" placeholder="Search colours, moods or names…" aria-label="Search palettes">
+<select id="filter" aria-label="Filter palettes"><option value="all">All palettes</option><option value="mood">By mood</option><option value="family">By colour family</option><option value="saved">Favourites</option></select></div>
+<div class="section-head"><h2 id="heading">Explore palettes</h2><span class="count" id="count"></span></div><div class="grid" id="grid"></div>
+</main><footer>Colour Library · An independent colour-study companion. Palette values are curated references, not reproductions of book pages.</footer><div class="toast" id="toast" role="status">Colour copied</div>
+<script>
+const palettes=[
+{name:"Quiet morning",type:"Mood",group:"Calm",desc:"Soft, low-contrast neutrals with a cool botanical note.",colors:["#D8D2C5","#AEB6AA","#7D8B83","#E9E3D8","#6B6A60"]},
+{name:"After the rain",type:"Mood",group:"Atmospheric",desc:"Muted blue-greens balanced by stone and warm grey.",colors:["#536D70","#91A5A0","#C6C9BE","#8D8A80","#D9D3C8"]},
+{name:"Soft romance",type:"Mood",group:"Gentle",desc:"Dusty rose, mauve and pale cream.",colors:["#B8797F","#D5A9A7","#E8D6CF","#A78C99","#F3E9DE"]},
+{name:"Citrus garden",type:"Mood",group:"Fresh",desc:"Juicy yellow-green accents with leafy depth.",colors:["#D7D66B","#AAB95F","#6F8B54","#F0E8B7","#E6A94E"]},
+{name:"Terracotta light",type:"Mood",group:"Warm",desc:"Sun-warmed clay and sand, softened with blush.",colors:["#B96F54","#D99A78","#E8C6A7","#C8A58C","#F1E5D4"]},
+{name:"Blue hour",type:"Mood",group:"Atmospheric",desc:"Inky navy moving through slate and silver-blue.",colors:["#293B52","#405C74","#7790A0","#B3C0C7","#E0DFD7"]},
+{name:"Forest floor",type:"Family",group:"Green",desc:"Deep moss, lichen and earthy brown.",colors:["#354B3B","#607653","#8E9A68","#B8B28B","#6D5742"]},
+{name:"Sea glass",type:"Family",group:"Blue-green",desc:"Translucent aqua tones with a quiet grey anchor.",colors:["#B7D6D0","#83B8B1","#5D9997","#D9E5DD","#71898A"]},
+{name:"Lavender field",type:"Family",group:"Purple",desc:"Gentle lilac and violet with cool neutral support.",colors:["#A89ABF","#C6BBD2","#817491","#E2D9E6","#B5B4C0"]},
+{name:"Oxblood & cream",type:"Family",group:"Red",desc:"A rich red-brown lifted by pale, warm neutrals.",colors:["#542D35","#7B4147","#A56C68","#D7B5A5","#F1E6D8"]},
+{name:"Apricot study",type:"Family",group:"Orange",desc:"Apricot, ochre and peach in a soft tonal range.",colors:["#D8875D","#E6A579","#F0C3A1","#B96F48","#F2DEBE"]},
+{name:"Golden hour",type:"Family",group:"Yellow",desc:"Golden ochre, straw and muted olive.",colors:["#B58B39","#D3B35F","#E8D494","#8B8650","#F0E6C7"]},
+{name:"Ink & paper",type:"Family",group:"Neutral",desc:"A restrained scale from warm paper to charcoal.",colors:["#F0EBDD","#D4D0C5","#A6A39A","#686862","#30312F"]},
+{name:"Rosewood",type:"Family",group:"Pink",desc:"A grounded pink palette with plum undertones.",colors:["#854F59","#B4777B","#D5A2A0","#E6C9BC","#664750"]},
+{name:"Mineral",type:"Family",group:"Grey",desc:"Mineral greys with a subtle blue cast.",colors:["#454E54","#69777D","#A0AAAB","#C9CECA","#E8E8DF"]},
+{name:"Midnight garden",type:"Mood",group:"Dramatic",desc:"Dark botanical colours with one luminous accent.",colors:["#243C35","#40594B","#78845B","#B7A66A","#342D39"]},
+{name:"Playful modern",type:"Mood",group:"Energetic",desc:"Clear, confident colours balanced by a soft neutral.",colors:["#E56F52","#E9B949","#427C80","#695A83","#F0E9D9"]},
+{name:"Winter light",type:"Mood",group:"Cool",desc:"Pale icy tones and softened charcoal.",colors:["#D8E0E2","#AABBC3","#7B929D","#596A75","#F0EEE8"]}
+];
+const grid=document.querySelector('#grid'),search=document.querySelector('#search'),filter=document.querySelector('#filter'),heading=document.querySelector('#heading'),count=document.querySelector('#count'),toast=document.querySelector('#toast');
+let saved=[];try{saved=JSON.parse(localStorage.getItem('colour-library-favs')||'[]')}catch{}
+let toastTimer;
+function notify(){toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),1300)}
+function render(){
+ const q=search.value.trim().toLowerCase(),f=filter.value;
+ const list=palettes.filter(p=>(f==='all'||(f==='mood'&&p.type==='Mood')||(f==='family'&&p.type==='Family')||(f==='saved'&&saved.includes(p.name)))&&(!q||[p.name,p.type,p.group,p.desc,...p.colors].join(' ').toLowerCase().includes(q)));
+ heading.textContent=f==='saved'?'Your favourites':f==='mood'?'Moods':f==='family'?'Colour families':'Explore palettes';
+ count.textContent=list.length+' palettes';grid.innerHTML='';
+ if(!list.length){grid.innerHTML='<div class="empty">No palettes found. Try another search.</div>';return}
+ list.forEach(p=>{
+ const card=document.createElement('article');card.className='card';const top=document.createElement('div');top.className='card-top';
+ const info=document.createElement('div'),tag=document.createElement('div'),title=document.createElement('h3');tag.className='tag';tag.textContent=p.type+' · '+p.group;title.textContent=p.name;info.append(tag,title);
+ const fav=document.createElement('button');fav.className='fav';fav.type='button';fav.setAttribute('aria-label',saved.includes(p.name)?'Remove favourite':'Add favourite');fav.textContent=saved.includes(p.name)?'♥':'♡';
+ fav.onclick=()=>{saved=saved.includes(p.name)?saved.filter(x=>x!==p.name):[...saved,p.name];localStorage.setItem('colour-library-favs',JSON.stringify(saved));render()};
+ top.append(info,fav);const sw=document.createElement('div');sw.className='swatches';
+ p.colors.forEach(c=>{const s=document.createElement('button');s.className='swatch';s.style.background=c;s.type='button';s.setAttribute('aria-label','Copy '+c);const label=document.createElement('span');label.textContent=c;s.append(label);s.onclick=async()=>{try{await navigator.clipboard.writeText(c);notify()}catch{}};sw.append(s)});
+ const note=document.createElement('p');note.className='note';note.textContent=p.desc;card.append(top,sw,note);grid.append(card);
+ });
+}
+search.addEventListener('input',render);filter.addEventListener('change',render);render();
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
+</script></body></html>
